@@ -53,5 +53,9 @@ public class AuthController : ControllerBase
         var userId = User.GetUserId();
         await _auth.ChangePasswordAsync(userId, request);
         return Ok(ApiResponse.Ok("Password changed successfully."));
+
+
+
+
     }
 }

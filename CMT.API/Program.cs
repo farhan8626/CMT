@@ -81,6 +81,7 @@ builder.Services.AddScoped<IProductRepository,       ProductRepository>();
 builder.Services.AddScoped<IRepairServiceRepository, RepairServiceRepository>();
 builder.Services.AddScoped<IRepairTicketRepository,  RepairTicketRepository>();
 builder.Services.AddScoped<IInvoiceRepository,       InvoiceRepository>();
+builder.Services.AddScoped<ICreditLedgerRepository,  CreditLedgerRepository>();
 builder.Services.AddScoped<IDashboardRepository,     DashboardRepository>();
 
 // ----------------------------------------------------------------
@@ -92,6 +93,7 @@ builder.Services.AddScoped<IProductService,       ProductService>();
 builder.Services.AddScoped<IRepairServiceService, RepairServiceService>();
 builder.Services.AddScoped<IRepairTicketService,  RepairTicketService>();
 builder.Services.AddScoped<IInvoiceService,       InvoiceService>();
+builder.Services.AddScoped<ICreditLedgerService,  CreditLedgerService>();
 builder.Services.AddScoped<IDashboardService,     DashboardService>();
 builder.Services.AddScoped<IEmailService,         EmailService>();
 builder.Services.AddScoped<IPdfService,           PdfService>();

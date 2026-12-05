@@ -92,6 +92,21 @@ public class InvoicesController : ControllerBase
         return Ok(ApiResponse.Ok("Payment status updated successfully."));
     }
 
+    /// <summary>Record a partial or full installment payment on an invoice (synced with Credit Ledger).</summary>
+    [HttpPost("{id:int}/payments")]
+    [ProducesResponseType(typeof(ApiResponse), 200)]
+    [ProducesResponseType(typeof(ApiResponse), 400)]
+    [ProducesResponseType(typeof(ApiResponse), 404)]
+    public async Task<IActionResult> RecordPayment(int id, [FromBody] RecordInvoicePaymentRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ApiResponse<object>.Fail("Validation failed."));
+
+        var userId = User.GetUserId();
+        await _invoices.RecordPaymentAsync(id, userId, request);
+        return Ok(ApiResponse.Ok("Payment recorded successfully."));
+    }
+
     /// <summary>
     /// Generate and download the PDF for an invoice.
     /// Returns application/pdf – CMT non-GST invoice (SubTotal, Discount, GrandTotal in ₹).

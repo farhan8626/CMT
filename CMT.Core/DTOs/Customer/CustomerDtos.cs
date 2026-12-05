@@ -37,5 +37,6 @@ public record CustomerDetailDto(
     DateTime CreatedAt,
     int      TotalInvoices,
     decimal  TotalSpent,
-    int      TotalTickets
+    int      TotalTickets,
+    decimal  OutstandingCredit
 );

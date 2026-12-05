@@ -13,6 +13,7 @@ public class Invoice
     public decimal  SubTotal        { get; set; }
     public decimal  Discount        { get; set; }
     public decimal  GrandTotal      { get; set; }
+    public decimal  PaidAmount      { get; set; }
     public string   PaymentStatus   { get; set; } = "Pending";  // Paid | Pending | Partial
     public string?  PaymentMethod   { get; set; }               // Cash | UPI | Card
     public string?  Notes           { get; set; }
@@ -24,4 +25,5 @@ public class Invoice
     public RepairTicket?         Ticket        { get; set; }
     public User                  CreatedByUser { get; set; } = null!;
     public ICollection<InvoiceItem> Items      { get; set; } = [];
+    public CreditLedger?         CreditLedger  { get; set; }
 }

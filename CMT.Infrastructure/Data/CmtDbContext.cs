@@ -18,6 +18,8 @@ public class CmtDbContext : DbContext
     public DbSet<Invoice>       Invoices       => Set<Invoice>();
     public DbSet<InvoiceItem>   InvoiceItems   => Set<InvoiceItem>();
     public DbSet<StockLog>      StockLogs      => Set<StockLog>();
+    public DbSet<CreditLedger>  CreditLedgers  => Set<CreditLedger>();
+    public DbSet<CreditPayment> CreditPayments => Set<CreditPayment>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -119,6 +121,7 @@ public class CmtDbContext : DbContext
             e.Property(x => x.SubTotal).HasColumnType("decimal(12,2)");
             e.Property(x => x.Discount).HasColumnType("decimal(12,2)").HasDefaultValue(0m);
             e.Property(x => x.GrandTotal).HasColumnType("decimal(12,2)");
+            e.Property(x => x.PaidAmount).HasColumnType("decimal(12,2)").HasDefaultValue(0m);
             e.Property(x => x.PaymentStatus).HasMaxLength(20).HasDefaultValue("Pending");
             e.Property(x => x.PaymentMethod).HasMaxLength(20);
             e.Property(x => x.Notes).HasMaxLength(2000);
@@ -184,6 +187,63 @@ public class CmtDbContext : DbContext
             e.HasOne(x => x.Product)
              .WithMany(p => p.StockLogs)
              .HasForeignKey(x => x.ProductId)
+             .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ---- CreditLedgers ----
+        mb.Entity<CreditLedger>(e =>
+        {
+            e.ToTable("CreditLedgers");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.LedgerNumber).HasMaxLength(30).IsRequired();
+            e.HasIndex(x => x.LedgerNumber).IsUnique();
+            e.Property(x => x.EntryType).HasMaxLength(10).IsRequired();
+            e.Property(x => x.PartyName).HasMaxLength(150).IsRequired();
+            e.Property(x => x.PartyPhone).HasMaxLength(20);
+            e.Property(x => x.Title).HasMaxLength(250).IsRequired();
+            e.Property(x => x.TotalAmount).HasColumnType("decimal(12,2)");
+            e.Property(x => x.PaidAmount).HasColumnType("decimal(12,2)").HasDefaultValue(0m);
+            e.Property(x => x.Status).HasMaxLength(20).HasDefaultValue("Open");
+            e.Property(x => x.Notes).HasMaxLength(1000);
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            e.HasOne(x => x.Customer)
+             .WithMany()
+             .HasForeignKey(x => x.CustomerId)
+             .OnDelete(DeleteBehavior.Restrict)
+             .IsRequired(false);
+
+            e.HasOne(x => x.Invoice)
+             .WithOne(i => i.CreditLedger)
+             .HasForeignKey<CreditLedger>(x => x.InvoiceId)
+             .OnDelete(DeleteBehavior.Restrict)
+             .IsRequired(false);
+
+            e.HasOne(x => x.CreatedByUser)
+             .WithMany()
+             .HasForeignKey(x => x.CreatedByUserId)
+             .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ---- CreditPayments ----
+        mb.Entity<CreditPayment>(e =>
+        {
+            e.ToTable("CreditPayments");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Amount).HasColumnType("decimal(12,2)");
+            e.Property(x => x.PaymentMethod).HasMaxLength(20).HasDefaultValue("Cash");
+            e.Property(x => x.Notes).HasMaxLength(500);
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            e.HasOne(x => x.CreditLedger)
+             .WithMany(l => l.Payments)
+             .HasForeignKey(x => x.CreditLedgerId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.RecordedByUser)
+             .WithMany()
+             .HasForeignKey(x => x.RecordedByUserId)
              .OnDelete(DeleteBehavior.Restrict);
         });
     }

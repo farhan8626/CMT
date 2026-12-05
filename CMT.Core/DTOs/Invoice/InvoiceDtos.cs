@@ -27,13 +27,22 @@ public record CreateInvoiceRequest(
     string?                               PaymentMethod,  // Cash | UPI | Card
     [MaxLength(2000)]            string?  Notes,
     int                                   CreatedByUserId,
-    [Required, MinLength(1)]     List<InvoiceItemRequest> Items
+    [Required, MinLength(1)]     List<InvoiceItemRequest> Items,
+    decimal?                              PaidAmount = null
 );
 
 // --- Update payment status only ---
 public record UpdatePaymentRequest(
     [Required] string  PaymentStatus,
     string?            PaymentMethod
+);
+
+// --- Record partial / full installment payment on an invoice ---
+public record RecordInvoicePaymentRequest(
+    [Range(0.01, double.MaxValue)] decimal Amount,
+    DateOnly?                              PaymentDate,
+    [Required]                     string  PaymentMethod,
+    [MaxLength(500)]               string? Notes
 );
 
 // --- Read DTOs ---
@@ -62,12 +71,15 @@ public record InvoiceDto(
     decimal  SubTotal,
     decimal  Discount,
     decimal  GrandTotal,
+    decimal  PaidAmount,
+    decimal  BalanceDue,
     string   PaymentStatus,
     string?  PaymentMethod,
     string?  Notes,
     int      CreatedByUserId,
     string   CreatedByName,
     DateTime CreatedAt,
+    int?     CreditLedgerId,
     List<InvoiceItemDto> Items
 );
 
@@ -77,6 +89,8 @@ public record InvoiceSummaryDto(
     DateOnly InvoiceDate,
     string   CustomerName,
     decimal  GrandTotal,
+    decimal  PaidAmount,
+    decimal  BalanceDue,
     string   PaymentStatus,
     string?  PaymentMethod,
     int?     TicketId,

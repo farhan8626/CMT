@@ -58,7 +58,8 @@ public class CustomerRepository : ICustomerRepository
                 c.CreatedAt,
                 c.Invoices.Count,
                 c.Invoices.Sum(i => i.GrandTotal),
-                c.RepairTickets.Count
+                c.RepairTickets.Count,
+                c.Invoices.Sum(i => i.GrandTotal - i.PaidAmount)
             ))
             .AsNoTracking()
             .FirstOrDefaultAsync();

@@ -161,6 +161,20 @@ public class PdfService : IPdfService
                     r.ConstantItem(100).AlignRight().Text($"₹{inv.GrandTotal:N2}").Bold().FontSize(13).FontColor("#1e40af");
                 });
 
+                if (inv.PaymentStatus != "Paid" || inv.BalanceDue > 0)
+                {
+                    totals.Item().PaddingTop(4).Row(r =>
+                    {
+                        r.RelativeItem().AlignRight().Text("Amount Paid:").FontColor("#16a34a");
+                        r.ConstantItem(100).AlignRight().Text($"₹{inv.PaidAmount:N2}").FontColor("#16a34a");
+                    });
+                    totals.Item().PaddingTop(2).Row(r =>
+                    {
+                        r.RelativeItem().AlignRight().Text("Balance Due:").Bold().FontColor("#dc2626");
+                        r.ConstantItem(100).AlignRight().Text($"₹{inv.BalanceDue:N2}").Bold().FontColor("#dc2626");
+                    });
+                }
+
                 if (inv.PaymentMethod is not null)
                 {
                     totals.Item().PaddingTop(4).Row(r =>

@@ -69,6 +69,7 @@ public class InvoiceRepository : IInvoiceRepository
         parameters.Add("@PaymentMethod",    request.PaymentMethod);
         parameters.Add("@Notes",            request.Notes);
         parameters.Add("@CreatedByUserId",  request.CreatedByUserId);
+        parameters.Add("@PaidAmount",       request.PaidAmount,     DbType.Decimal, ParameterDirection.Input, precision: 12, scale: 2);
         parameters.Add("@NewInvoiceId",     dbType: DbType.Int32,   direction: ParameterDirection.Output);
         parameters.Add("@NewInvoiceNumber", dbType: DbType.String,  direction: ParameterDirection.Output, size: 30);
 
@@ -95,6 +96,7 @@ public class InvoiceRepository : IInvoiceRepository
             .Include(i => i.Customer)
             .Include(i => i.Ticket)
             .Include(i => i.CreatedByUser)
+            .Include(i => i.CreditLedger)
             .Include(i => i.Items)
                 .ThenInclude(ii => ii.Product)
             .Include(i => i.Items)

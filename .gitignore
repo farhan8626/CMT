@@ -364,4 +364,6 @@ FodyWeavers.xsd
 
 # Deployment secrets (never commit)
 appsettings.Production.json
+CMT_Deploy.zip
+app_offline.htm
 

@@ -3,6 +3,7 @@
 //  All interfaces in one file per domain for brevity.
 // ============================================================
 using CMT.Core.DTOs.Auth;
+using CMT.Core.DTOs.Credit;
 using CMT.Core.DTOs.Customer;
 using CMT.Core.DTOs.Dashboard;
 using CMT.Core.DTOs.Invoice;
@@ -127,8 +128,30 @@ public interface IInvoiceService
     Task<InvoiceDto>                   GetByIdAsync(int id);
     Task<IEnumerable<InvoiceSummaryDto>> GetAllAsync(int? customerId = null, string? paymentStatus = null, int pageSize = 20, int page = 1);
     Task                               UpdatePaymentAsync(int id, UpdatePaymentRequest request);
+    Task                               RecordPaymentAsync(int id, int recordedByUserId, RecordInvoicePaymentRequest request);
     Task<byte[]>                       GeneratePdfAsync(int id);
     Task                               SendEmailAsync(int id);
+}
+
+// ---- Borrow & Lend (Credit Ledgers) ----
+public interface ICreditLedgerRepository
+{
+    Task<CreditLedger?>             GetByIdAsync(int id);
+    Task<CreditLedger?>             GetByInvoiceIdAsync(int invoiceId);
+    Task<IEnumerable<CreditLedger>> GetAllAsync(string? entryType = null, string? status = null, int? customerId = null, string? search = null);
+    Task<string>                    GenerateLedgerNumberAsync();
+    Task<CreditLedger>              CreateAsync(CreditLedger ledger, CreditPayment? initialPayment = null);
+    Task                            RecordPaymentAsync(int ledgerId, CreditPayment payment);
+    Task                            DeleteAsync(int id);
+}
+
+public interface ICreditLedgerService
+{
+    Task<CreditLedgerListResponse> GetAllAsync(string? entryType = null, string? status = null, int? customerId = null, string? search = null);
+    Task<CreditLedgerDetailDto>    GetByIdAsync(int id);
+    Task<CreditLedgerDetailDto>    CreateAsync(int userId, CreateCreditLedgerRequest request);
+    Task<CreditLedgerDetailDto>    RecordPaymentAsync(int id, int userId, RecordCreditPaymentRequest request);
+    Task                           DeleteAsync(int id);
 }
 
 // ---- Dashboard (Dapper) ----
